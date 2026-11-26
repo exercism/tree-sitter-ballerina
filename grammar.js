@@ -25,12 +25,14 @@ module.exports = grammar({
 
         _token: $ => choice(
             $.string_literal,
+            $.template_literal,
             $.float_literal,
             $.int_literal,
             $.boolean_literal,
             $.keyword,
             $.type_keyword,
             $.self,
+            $.quoted_identifier,
             $.identifier,
             $.punctuation,
         ),
@@ -47,6 +49,45 @@ module.exports = grammar({
             )),
             '"',
         )),
+
+        // A backtick template (string, xml, re or raw SQL). Its text is
+        // matched immediately, so `//` or `#` inside it is not a comment.
+        template_literal: $ => seq(
+            '`',
+            repeat(choice($.template_text, $.interpolation)),
+            token.immediate('`'),
+        ),
+
+        template_text: $ => token.immediate(choice(
+            /[^`$\\]+/,
+            /\\./,
+            '$',
+        )),
+
+        // An interpolation can contain any tokens, nested templates and
+        // balanced braces.
+        interpolation: $ => seq(
+            token.immediate('${'),
+            repeat($._interpolation_item),
+            '}',
+        ),
+
+        _interpolation_item: $ => choice(
+            $.string_literal,
+            $.template_literal,
+            $.float_literal,
+            $.int_literal,
+            $.boolean_literal,
+            $.keyword,
+            $.type_keyword,
+            $.self,
+            $.quoted_identifier,
+            $.identifier,
+            alias($._interpolation_punctuation, $.punctuation),
+            $.brace_group,
+        ),
+
+        brace_group: $ => seq('{', repeat($._interpolation_item), '}'),
 
         float_literal: $ => token(choice(
             seq(/\d+/, '.', /\d+/, optional(/[eE][+-]?\d+/)),
@@ -82,6 +123,22 @@ module.exports = grammar({
         ),
 
         identifier: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+
+        // A quoted identifier such as 'map or 'limit, which lets a keyword be
+        // used as a name. Backslash escapes are allowed in the name.
+        quoted_identifier: $ => token(seq('\'', repeat1(choice(/[a-zA-Z0-9_]/, /\\./)))),
+
+        _interpolation_punctuation: $ => choice(
+            '=>', '->', '...', '..', '::',
+            '===', '!==', '==', '!=', '<=', '>=',
+            '<<', '>>>', '>>', '&&', '||',
+            '+=', '-=', '*=', '/=',
+            '(', ')', '[', ']',
+            ';', ',', '.', ':', '=',
+            '+', '-', '*', '/', '%',
+            '&', '|', '^', '~', '!',
+            '<', '>', '?', '@',
+        ),
 
         punctuation: $ => choice(
             '{|', '|}',

@@ -1,0 +1,73 @@
+================================================================================
+string template with interpolation
+================================================================================
+
+string `Hello, ${name}!`
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_keyword)
+  (template_literal
+    (template_text)
+    (interpolation
+      (identifier))
+    (template_text)))
+
+================================================================================
+regex template
+================================================================================
+
+re `\s*`
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (template_literal
+    (template_text)
+    (template_text)))
+
+================================================================================
+template with a url and a dollar sign
+================================================================================
+
+`http://localhost $5`
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (template_literal
+    (template_text)
+    (template_text)
+    (template_text)))
+
+================================================================================
+nested templates and braces in an interpolation
+================================================================================
+
+xml `<a>${from var it in r select xml `<b>${it}</b>`}${{1}}</a>`
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_keyword)
+  (template_literal
+    (template_text)
+    (interpolation
+      (keyword)
+      (type_keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (keyword)
+      (type_keyword)
+      (template_literal
+        (template_text)
+        (interpolation
+          (identifier))
+        (template_text)))
+    (interpolation
+      (brace_group
+        (int_literal)))
+    (template_text)))

@@ -1,0 +1,40 @@
+================================================================================
+quoted identifiers
+================================================================================
+
+function sieve(int 'limit) returns int[] { return 'map(x); }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (keyword)
+  (identifier)
+  (punctuation)
+  (type_keyword)
+  (quoted_identifier)
+  (punctuation)
+  (keyword)
+  (type_keyword)
+  (punctuation)
+  (punctuation)
+  (punctuation)
+  (keyword)
+  (quoted_identifier)
+  (punctuation)
+  (identifier)
+  (punctuation)
+  (punctuation)
+  (punctuation))
+
+================================================================================
+quoted identifier after a dot
+================================================================================
+
+x.'map
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (identifier)
+  (punctuation)
+  (quoted_identifier))
